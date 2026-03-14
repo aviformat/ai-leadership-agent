@@ -1,0 +1,26 @@
+# Environment
+.env
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Config overrides (may contain secrets)
+config/local.yaml
+
+# Data and vector store
+data/
+.cache/
+*.db
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+*.log
+logs.txt

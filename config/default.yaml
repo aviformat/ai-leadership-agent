@@ -1,0 +1,30 @@
+# AI Leadership Insight Agent - Default Configuration
+# Task 1: Ingest company docs -> retrieve -> generate concise, factual answers
+# Override via environment variables or config/local.yaml
+
+ingestion:
+  # Company documents (Docling: PDF, DOCX, PPTX, XLSX, HTML; plain: .txt, .md)
+  supported_extensions: [".pdf", ".docx", ".txt", ".md", ".pptx", ".xlsx", ".html", ".htm"]
+  chunk_size: 512
+  chunk_overlap: 64
+
+retrieval:
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  top_k: 10
+  # Lower = more permissive. L2 distance -> score 1/(1+dist); 0.2 keeps dist <= 4. Set to null to return all top_k.
+  similarity_threshold: 0.2
+
+vector_store:
+  type: "chroma"
+  persist_directory: "./data/chroma_db"
+  collection_name: "leadership_docs"
+
+llm:
+  provider: "openai"
+  model: "gpt-4o-mini"
+  temperature: 0.2
+  max_tokens: 1024
+
+logging:
+  level: "INFO"
+  format: "json"

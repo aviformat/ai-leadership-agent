@@ -1,0 +1,25 @@
+# Validation set for the AI Leadership Insight Agent
+# Sample questions from the assignment paper; used by run_validation.py
+# expected_sources: optional list of source path substrings to check citation (e.g. annual_report, strategy_notes)
+
+queries:
+  - id: revenue_trend
+    question: "What is our current revenue trend?"
+    expected_sources: []  # optional: e.g. ["annual_report", "quarterly"]
+
+  - id: underperforming_departments
+    question: "Which departments are underperforming?"
+    expected_sources: []
+
+  - id: key_risks
+    question: "What were the key risks highlighted in the last quarter?"
+    expected_sources: []
+
+  # Extra queries for richer validation
+  - id: payment_volume
+    question: "What is our payment volume growth?"
+    expected_sources: []
+
+  - id: operational_status
+    question: "Summarize our current operational status."
+    expected_sources: []

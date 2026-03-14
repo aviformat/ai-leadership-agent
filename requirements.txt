@@ -1,0 +1,29 @@
+# AI Leadership Insight Agent - Dependencies
+# Task 1: Ingest company docs, retrieve, generate factual answers (Python, any LLM/embedding)
+
+# Core
+python-dotenv>=1.0.0
+pyyaml>=6.0
+
+# Document ingestion – single extractor (PDF, DOCX, PPTX, XLSX, HTML, images, etc.)
+docling>=2.0.0
+
+# Embeddings & vector store
+sentence-transformers>=2.2.0
+chromadb>=0.4.0
+
+# LLM
+openai>=1.0.0
+httpx>=0.25.0
+
+# Agent graph (retrieve -> generate workflow)
+langgraph>=0.2.0
+
+# Utilities
+tenacity>=8.2.0
+structlog>=24.0.0
+tqdm>=4.66.0
+
+# Optional: validation plots (run_validation.py --plot)
+matplotlib>=3.7.0
+numpy>=1.24.0
