@@ -57,8 +57,12 @@ Model and retrieval settings: `config/default.yaml` (e.g. `llm.model`, `retrieva
 **3. Ingest then query**
 
 ```bash
+Ingestion :
 python main.py ingest sample_docs
+
+Queries
 python main.py query "What is our current revenue trend?"
+python main.py query “What were the key risks highlighted in the last quarter?”
 ```
 
 **4. (Optional) Run validation**
