@@ -10,6 +10,7 @@ Stores prompt templates as plain text files so that prompt wording and structure
 |------|-------------|
 | `templates.py` | `load_prompt(name, **kwargs)` finds `{name}.txt` in this folder, reads it, and formats it with the given kwargs. Falls back to `rag_leadership.txt` if the requested name is missing. |
 | `rag_leadership.txt` | RAG prompt for leadership Q&A: system instructions, context block, question, and instruction to cite sources and respond with “Insufficient information in the documents.” when appropriate. |
+| `rewrite_query.txt` | Used by the multi-step RAG retry: given an original question that had insufficient context, asks the LLM to output a single broader or rephrased question. |
 | `README.md` | This file. |
 
 ## How it interacts with the rest of the system

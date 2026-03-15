@@ -28,13 +28,20 @@ class Retriever:
         self.top_k = retrieval_cfg.get("top_k", 5)
         self.similarity_threshold = retrieval_cfg.get("similarity_threshold")
 
-    def retrieve(self, query: str) -> list[RetrievedChunk]:
-        """Return top-k chunks for the query, optionally filtered by score."""
+    def retrieve(
+        self,
+        query: str,
+        top_k: int | None = None,
+        similarity_threshold: float | None = None,
+    ) -> list[RetrievedChunk]:
+        """Return top-k chunks for the query. Optional overrides for multi-step RAG (e.g. broader second retrieval)."""
+        k = top_k if top_k is not None else self.top_k
+        threshold = similarity_threshold if similarity_threshold is not None else self.similarity_threshold
         query_embedding = self._embed_model.embed([query])[0]
         raw = self._vector_store.query(
             query_embedding,
-            top_k=self.top_k,
-            min_score=self.similarity_threshold,
+            top_k=k,
+            min_score=threshold,
         )
         chunks = []
         for r in raw:

@@ -37,10 +37,10 @@ def run_query(config_path: str | None, question: str) -> None:
     response = agent.answer(question)
     print("\n--- Answer ---\n")
     print(response.get("answer", ""))
-    if response.get("sources"):
-        print("\n--- Sources ---\n")
-        for s in response["sources"]:
-            print(f"  - {s}")
+    # if response.get("sources"):
+    #     print("\n--- Sources ---\n")
+    #     for s in response["sources"]:
+    #         print(f"  - {s}")
 
 
 def main() -> None:

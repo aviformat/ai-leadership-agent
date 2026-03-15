@@ -1,0 +1,5 @@
+The following question could not be answered from the available company documents. Suggest a single broader or rephrased question that might match the same documents (e.g. different wording, more general terms, or related topic). Output only the new question, one line, no explanation.
+
+Original question: {question}
+
+New question:
