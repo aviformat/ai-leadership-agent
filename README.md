@@ -1,142 +1,128 @@
 # AI Leadership Insight Agent
 
-A **working Python codebase** for an AI agent that answers leadership questions about company performance and status using internal documents (RAG). Suitable for submission as a GitHub repo: run, test, and validate with the steps below.
+RAG-based agent that answers leadership questions over company documents. Ingest PDFs, reports, and notes; ask in natural language; get grounded answers with reasoning and sources. Supports multi-step retry when context is insufficient.
 
 ---
 
-## What This Repo Does
+## Pipeline
 
-- **Ingests** company documents (PDF, DOCX, TXT, etc.) and builds a searchable index.
-- **Answers** natural-language questions with **natural-language outputs** (reasoning + answer + report-style detail, grounded in the documents).
-- **Sample inputs** from the assignment (e.g. revenue trend, underperforming departments, key risks) → **NL outputs** with appropriate detail and sections.
+End-to-end flow in two phases:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  INGEST (once)                                                               │
+│  Documents → Load (Docling) → Chunk → Embed → Vector store (ChromaDB)      │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  QUERY (on demand)                                                           │
+│  Question → Retrieve (top-k chunks) → Generate (LLM) → Answer + sources      │
+│  If answer is "Insufficient" → Rewrite question → Broader retrieve → Generate│
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Step | What happens |
+|------|----------------|
+| **Load** | PDF, DOCX, TXT, etc. → plain text (Docling for binary formats). |
+| **Chunk** | Text split into overlapping segments (configurable size/overlap). |
+| **Embed** | Chunks embedded with sentence-transformers; vectors stored in ChromaDB. |
+| **Retrieve** | Query embedded; top-k similar chunks returned. |
+| **Generate** | Chunks + question sent to LLM; response includes reasoning and answer. |
+| **Retry** | If answer is insufficient, question is rewritten and retrieval is retried once with broader settings. |
 
 ---
 
-## Requirements
+## Quick Start
 
-- **Python 3.10+**
-- **API key**: OpenAI (for the LLM). You can use your own key for testing; see Configuration.
-
----
-
-## 1. Clone and Install
+**1. Install**
 
 ```bash
-git clone <this-repo-url>
+git clone <repo-url>
 cd ai-leadership-agent
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-*(First run may take a few minutes to download the embedding model and Docling assets.)*
+**2. Configure**
 
----
+```bash
+cp .env.example .env
+# Set OPENAI_API_KEY=sk-... in .env
+```
 
-## 2. Configuration (API Key & Model)
+Model and retrieval settings: `config/default.yaml` (e.g. `llm.model`, `retrieval.top_k`).
 
-- **API key:** Copy `.env.example` to `.env` and set your OpenAI API key. The app loads `.env` automatically.
-
-  ```bash
-  cp .env.example .env
-  # Edit .env and set: OPENAI_API_KEY=sk-your-key
-  ```
-
-- **Model name:** The LLM and embedding models are set in **`config/default.yaml`** (no key stored there, only names):
-
-  - **LLM:** `llm.model` — default **`gpt-4o-mini`** (OpenAI).
-  - **Embeddings:** `retrieval.embedding_model` — default **`sentence-transformers/all-MiniLM-L6-v2`**.
-
-  You can override these in `config/local.yaml` or via a custom config file.
-
----
-
-## 3. Run It
-
-### Ingest documents
-
-Use the provided sample documents (PDFs in `sample_docs/`):
+**3. Ingest then query**
 
 ```bash
 python main.py ingest sample_docs
-```
-
-Or use your own folder:
-
-```bash
-python main.py ingest /path/to/your/company_docs
-```
-
-### Ask questions (NL in → NL out)
-
-```bash
 python main.py query "What is our current revenue trend?"
-python main.py query "Which departments are underperforming?"
-python main.py query "What were the key risks highlighted in the last quarter?"
 ```
 
-Outputs are **natural-language**: reasoning (why the answer is supported by the docs), then a concise answer, then source documents. Format is suitable for report-style use.
-
----
-
-## 4. Test with the Validation Set
-
-A validation set of sample questions (from the assignment) and an evaluation script are provided:
+**4. (Optional) Run validation**
 
 ```bash
 python run_validation.py
+# Optional: python run_validation.py --plot
 ```
 
-This runs the agent on the validation queries, prints answers and sources, and optionally writes a short report and metrics (e.g. retrieval scores). See **`validation/README.md`** and **`docs/SOLUTION.md`** for assumptions and evaluation details.
+Outputs go to `validation/output/` (JSON report and optional plot).
 
 ---
 
-## 5. Sample Input Questions (from Assignment)
+## For Different Users
 
-These NL inputs are supported; the agent returns NL outputs with appropriate detail and report sections:
-
-| Question |
-|----------|
-| What is our current revenue trend? |
-| Which departments are underperforming? |
-| What were the key risks highlighted in the last quarter? |
-
-Additional examples: *“What is our payment volume growth?”*, *“Summarize operational status.”*
+| If you want to… | Do this |
+|----------------|--------|
+| **Run and test** | Follow Quick Start above; use `sample_docs/` or your own document folder. |
+| **Change model or API** | Edit `.env` (API key) and `config/default.yaml` (e.g. `llm.model`, `retrieval.embedding_model`). |
+| **Understand the pipeline** | See [Pipeline](#pipeline) above and [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md). |
+| **Evaluate on fixed questions** | Use `run_validation.py` and inspect `validation/output/validation_report.txt`. |
+| **Extend or contribute** | See [Project structure](#project-structure) and `docs/` (PROJECT_PLAN, SOLUTION, OVERVIEW). |
 
 ---
 
-## 6. Project Layout
+## Example Questions
 
-| Folder | Purpose |
-|--------|---------|
-| `agents/` | LangGraph agent (retrieve → generate). |
-| `ingestion/` | Docling-based document loading, chunking, indexing. |
+- What is our current revenue trend?
+- Which departments are underperforming?
+- What were the key risks highlighted in the last quarter?
+- What is our payment volume growth?
+- Summarize our current operational status.
+
+Answers are natural language: reasoning (which context supports the answer), then a concise answer, then source documents.
+
+---
+
+## Project Structure
+
+| Path | Role |
+|------|------|
+| `main.py` | Entry: `ingest <path>`, `query "<question>"`. |
+| `agents/` | LangGraph: retrieve → generate (and optional rewrite-and-retry). |
+| `ingestion/` | Load docs (Docling), chunk, feed into embedding pipeline. |
 | `retrieval/` | Embeddings (sentence-transformers), ChromaDB, retriever. |
-| `llm/` | LLM client (OpenAI) and RAG prompts. |
-| `config/` | `default.yaml` (model names, thresholds); override with `local.yaml` or `.env`. |
-| `validation/` | Validation queries and expected source hints; used by `run_validation.py`. |
-| `evaluation/` | Metrics for retrieval and citations. |
-| `docs/` | SOLUTION.md (understanding, assumptions), OVERVIEW. |
+| `llm/` | OpenAI client and prompts (RAG, query rewrite). |
+| `config/` | `default.yaml`; override with `local.yaml` or CLI `--config`. |
+| `validation/` | Validation queries and `run_validation.py` output. |
+| `evaluation/` | Retrieval/citation metrics. |
+| `docs/` | [PROJECT_PLAN.md](docs/PROJECT_PLAN.md), SOLUTION.md, OVERVIEW.md. |
 
 ---
 
-## 7. Optional: Graphs / Plots
+## Requirements
 
-- **`run_validation.py`** can write retrieval metrics (e.g. scores per query) to a JSON or table. You can plot these with pandas/matplotlib from the generated data.
-- For custom plots (e.g. by dataset or query type), use the validation output or add a small script in `validation/` that reads `run_validation.py` output and generates figures.
+- Python 3.10+
+- OpenAI API key (for the LLM); store in `.env` as `OPENAI_API_KEY`.
 
----
-
-## 8. Documentation and Assumptions
-
-- **`docs/SOLUTION.md`** — Solution dump: understanding of the assignment, design choices, and assumptions.
-- **`docs/OVERVIEW.md`** — Task 1 overview and how this repo implements it.
+First run may take a few minutes (embedding model and Docling assets download).
 
 ---
 
-## Summary
+## Documentation
 
-- **Working repo:** Run `ingest` then `query` (or `run_validation.py`) to test.
-- **Config:** API key in `.env`; **model name** and other settings in **`config/default.yaml`**.
-- **NL in → NL out:** Sample questions from the paper supported; outputs include reasoning, answer, and report-style detail.
-- **Validation:** Use `validation/` and `run_validation.py` to test on the provided queries and optionally produce metrics/plots.
+- **[docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)** — Pipeline, libraries, alternatives, improvements, roadmap.
+- **docs/SOLUTION.md** — Assignment interpretation, design choices, assumptions.
+- **docs/OVERVIEW.md** — Task overview and how this repo implements it.
